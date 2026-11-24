@@ -15,8 +15,10 @@ THRESHOLD = 0.85
 
 MONITOR = {"top": 0, "left": 0, "width": 1920, "height": 1080}
 
-# --- BIẾN TRẠNG THÁI TẠM DỪNG ---
+# --- BIẾN TRẠNG THÁI TẠM DỪNG & XÁC MINH ---
 is_paused = False
+verify_img = None
+tro_ve_img = None
 
 def toggle_pause():
     """Hàm bật/tắt trạng thái tạm dừng khi nhấn F9"""
@@ -125,10 +127,34 @@ def check_exists(template, monitor_region, threshold=0.85):
             return True
     return False
 
+def check_and_handle_verification():
+    """Kiểm tra xuất hiện thông báo xác minh -> Báo động âm thanh -> Bấm Trở Về -> Tạm dừng tool"""
+    global is_paused
+    if verify_img is not None and check_exists(verify_img, MONITOR, threshold=THRESHOLD):
+        print("\n" + "!"*55)
+        print(f"[{time.strftime('%H:%M:%S')}] [!!!] CẢNH BÁO: PHÁT HIỆN YÊU CẦU XÁC MINH!")
+        print("!"*55)
+        
+        # Phát 3 tiếng còi cảnh báo
+        for _ in range(3):
+            winsound.Beep(1200, 350)
+            time.sleep(0.1)
+
+        time.sleep(0.4)
+        if tro_ve_img is not None and find_and_click(tro_ve_img, MONITOR, threshold=THRESHOLD):
+            print(f"[{time.strftime('%H:%M:%S')}] [>] Đã tự động bấm nút TRỞ VỀ.")
+        else:
+            print(f"[{time.strftime('%H:%M:%S')}] [!] Không tìm thấy nút TRỞ VỀ trên màn hình.")
+
+        is_paused = True
+        print(f"[{time.strftime('%H:%M:%S')}] [II] TOOL ĐÃ TỰ ĐỘNG TẠM DỪNG! Hoàn thành xác minh rồi nhấn F9 để chạy tiếp.\n")
+        return True
+    return False
+
 def wait_and_click_step(template, monitor_region, step_name, timeout=3):
     start_time = time.time()
     while time.time() - start_time < timeout:
-        if is_paused:
+        if is_paused or check_and_handle_verification():
             return False
             
         if find_and_click(template, monitor_region, threshold=THRESHOLD):
@@ -251,8 +277,6 @@ def execute_post_craft_sequence(inventory_img, che_tao_bright_img, che_tao_dark_
                         wait_and_click_step(craft_vattu_img, MONITOR, "Vật tư y tế (Craft)", timeout=3)
                 
                 time.sleep(0.4)
-                # Bước Set 8: Nếu đã hiện sẵn số Max giống craft_input_box thì bấm nhập 8 luôn;
-                # nếu khác thì bấm nút TỐI ĐA, chờ đủ thời gian chuyển tiếp (0.6s) rồi mới bấm craft_input_box để nhập 8
                 if find_and_click(craft_input_box, MONITOR, threshold=THRESHOLD):
                     print(f"[{time.strftime('%H:%M:%S')}] [>] Đã chọn ô nhập số lượng, nhập 8...")
                     time.sleep(0.25)
@@ -287,7 +311,7 @@ def execute_post_craft_sequence(inventory_img, che_tao_bright_img, che_tao_dark_
                         print(f"[{time.strftime('%H:%M:%S')}] [V] Hoàn tất chuyển vòng! Tiếp tục chu kỳ Rã mới...\n")
 
 def main():
-    global is_paused
+    global is_paused, verify_img, tro_ve_img
 
     print("="*48)
     print("         TOOL AUTO CYBERCODE ONLINE")
@@ -306,11 +330,15 @@ def main():
     print("-" * 48)
     
     choice = input("Nhập lựa chọn (0-10): ").strip()
+    if choice == '0':
+        exit(0)
     
     # --- TẢI ẢNH CHUNG ---
     claim_img = load_image('claim_btn.png')
     full_img = load_image('inventory_full.png')
     refresh_img = load_image('refresh_btn.png')
+    verify_img = load_image('xac_minh.png')
+    tro_ve_img = load_image('tro_ve_btn.png')
     
     last_refresh_time = 0 
     
@@ -421,9 +449,6 @@ def main():
         max_btn_img = load_image('max_btn.png')
         map_img = load_image('map_btn.png')
         task_name = "Combo Liên Hoàn: Rã (8) -> Craft (4) -> Túi đồ (Set 8) -> Lặp lại"
-
-    elif choice == '0':
-        exit(0)
     else:
         exit(1)
 
@@ -438,6 +463,10 @@ def main():
             # --- KIỂM TRA TRẠNG THÁI TẠM DỪNG ---
             if is_paused:
                 time.sleep(0.5)
+                continue
+
+            # --- ƯU TIÊN CAO NHẤT: Kiểm tra thông báo xác minh ---
+            if check_and_handle_verification():
                 continue
                 
             # --- ƯU TIÊN 0: Lấy tất cả (Nhận/Claim) & Kiểm tra rương đầy ---
