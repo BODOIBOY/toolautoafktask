@@ -135,7 +135,6 @@ def check_and_handle_verification():
         print(f"[{time.strftime('%H:%M:%S')}] [!!!] CẢNH BÁO: PHÁT HIỆN YÊU CẦU XÁC MINH!")
         print("!"*55)
         
-        # Phát 3 tiếng còi cảnh báo
         for _ in range(3):
             winsound.Beep(1200, 350)
             time.sleep(0.1)
@@ -259,8 +258,8 @@ def execute_craft_bag_once(lee_shop_img, old_bag_img, confirm_img):
             return True
     return False
 
-def execute_post_craft_sequence(inventory_img, che_tao_bright_img, che_tao_dark_img, material_bright_img, material_dark_img, craft_vattu_img, hide_uncraftable_img, craft_input_box, max_btn_img, confirm_img, map_img, tap_doan_img):
-    """Chuỗi sau 4 lần Craft: Túi đồ (Inventory) -> Chế tạo -> Material -> Vật tư y tế (Set 8) -> Bắt đầu -> Bản đồ -> Cuộn chuột -> Tập đoàn"""
+def execute_post_craft_sequence(inventory_img, che_tao_bright_img, che_tao_dark_img, material_bright_img, material_dark_img, craft_vattu_img, hide_uncraftable_img, craft_input_10, craft_input_24, confirm_img, map_img, tap_doan_img):
+    """Chuỗi sau 4 lần Craft: Túi đồ (Inventory) -> Chế tạo -> Material -> Vật tư y tế (Quét input 10 hoặc 24 -> Set 8) -> Bắt đầu -> Bản đồ -> Cuộn chuột -> Tập đoàn"""
     print(f"\n[{time.strftime('%H:%M:%S')}] [*] Chạy tiến trình sau 4 lần Craft...")
     if wait_and_click_step(inventory_img, MONITOR, "Túi đồ (Inventory)", timeout=4):
         time.sleep(0.5)
@@ -277,8 +276,19 @@ def execute_post_craft_sequence(inventory_img, che_tao_bright_img, che_tao_dark_
                         wait_and_click_step(craft_vattu_img, MONITOR, "Vật tư y tế (Craft)", timeout=3)
                 
                 time.sleep(0.4)
-                if find_and_click(craft_input_box, MONITOR, threshold=THRESHOLD):
-                    print(f"[{time.strftime('%H:%M:%S')}] [>] Đã chọn ô nhập số lượng, nhập 8...")
+                ready_to_start = False
+
+                # Quét trực tiếp 2 ảnh input (10 hoặc 24), không bấm nút TỐI ĐA
+                if find_and_click(craft_input_10, MONITOR, threshold=THRESHOLD):
+                    print(f"[{time.strftime('%H:%M:%S')}] [>] Đã chọn ô nhập số lượng (10), sửa thành 8...")
+                    ready_to_start = True
+                elif find_and_click(craft_input_24, MONITOR, threshold=THRESHOLD):
+                    print(f"[{time.strftime('%H:%M:%S')}] [>] Đã chọn ô nhập số lượng (24), sửa thành 8...")
+                    ready_to_start = True
+                else:
+                    print(f"[{time.strftime('%H:%M:%S')}] [!] Không tìm thấy cả 2 ảnh ô nhập số (10 hoặc 24), hủy bấm Bắt đầu.")
+
+                if ready_to_start:
                     time.sleep(0.25)
                     pyautogui.hotkey('ctrl', 'a')
                     time.sleep(0.08)
@@ -286,29 +296,17 @@ def execute_post_craft_sequence(inventory_img, che_tao_bright_img, che_tao_dark_
                     time.sleep(0.08)
                     pyautogui.write('8', interval=0.05)
                     time.sleep(0.3)
-                else:
-                    print(f"[{time.strftime('%H:%M:%S')}] [*] Số khác mẫu, bấm nút TỐI ĐA...")
-                    if find_and_click(max_btn_img, MONITOR, threshold=THRESHOLD):
-                        time.sleep(0.6)
-                        if wait_and_click_step(craft_input_box, MONITOR, "Ô nhập số (sau TỐI ĐA)", timeout=3):
-                            time.sleep(0.25)
-                            pyautogui.hotkey('ctrl', 'a')
-                            time.sleep(0.08)
-                            pyautogui.press('backspace')
-                            time.sleep(0.08)
-                            pyautogui.write('8', interval=0.05)
-                            time.sleep(0.3)
 
-                if wait_and_click_step(confirm_img, MONITOR, "Nút bắt đầu", timeout=3):
-                    time.sleep(0.6)
-                    if wait_and_click_step(map_img, MONITOR, "Bản đồ", timeout=4):
-                        time.sleep(0.8)
-                        print(f"[{time.strftime('%H:%M:%S')}] [*] Cuộn chuột 1 lần tìm nút Tập đoàn...")
-                        human_scroll(-800)
+                    if wait_and_click_step(confirm_img, MONITOR, "Nút bắt đầu", timeout=3):
                         time.sleep(0.6)
-                        wait_and_click_step(tap_doan_img, MONITOR, "Nút Tập đoàn", timeout=4)
-                        time.sleep(0.8)
-                        print(f"[{time.strftime('%H:%M:%S')}] [V] Hoàn tất chuyển vòng! Tiếp tục chu kỳ Rã mới...\n")
+                        if wait_and_click_step(map_img, MONITOR, "Bản đồ", timeout=4):
+                            time.sleep(0.8)
+                            print(f"[{time.strftime('%H:%M:%S')}] [*] Cuộn chuột 1 lần tìm nút Tập đoàn...")
+                            human_scroll(-800)
+                            time.sleep(0.6)
+                            wait_and_click_step(tap_doan_img, MONITOR, "Nút Tập đoàn", timeout=4)
+                            time.sleep(0.8)
+                            print(f"[{time.strftime('%H:%M:%S')}] [V] Hoàn tất chuyển vòng! Tiếp tục chu kỳ Rã mới...\n")
 
 def main():
     global is_paused, verify_img, tro_ve_img
@@ -445,8 +443,8 @@ def main():
         material_dark_img = load_image('material_dark.png')
         hide_uncraftable_img = load_image('hide_uncraftable_btn.png')
         craft_vattu_img = load_image('vattu_yte_craft.png')
-        craft_input_box = load_image('craft_input_box.png')
-        max_btn_img = load_image('max_btn.png')
+        craft_input_10 = load_image('craft_input_box.png')
+        craft_input_24 = load_image('craft_input_box_24.png')
         map_img = load_image('map_btn.png')
         task_name = "Combo Liên Hoàn: Rã (8) -> Craft (4) -> Túi đồ (Set 8) -> Lặp lại"
     else:
@@ -498,8 +496,9 @@ def main():
                     execute_post_craft_sequence(
                         inventory_img, che_tao_bright_img, che_tao_dark_img,
                         material_bright_img, material_dark_img,
-                        craft_vattu_img, hide_uncraftable_img, craft_input_box,
-                        max_btn_img, confirm_img, map_img, tap_doan_img
+                        craft_vattu_img, hide_uncraftable_img,
+                        craft_input_10, craft_input_24,
+                        confirm_img, map_img, tap_doan_img
                     )
                     continue
                 
