@@ -159,7 +159,7 @@ def wait_and_click_step(template, monitor_region, step_name, timeout=3):
         if find_and_click(template, monitor_region, threshold=THRESHOLD):
             print(f"[{time.strftime('%H:%M:%S')}] [>] Đã hoàn thành bước: {step_name}")
             return True
-        time.sleep(0.15)
+        time.sleep(0.5)
     print(f"[{time.strftime('%H:%M:%S')}] [!] Thất bại, không tìm thấy: {step_name}")
     return False
 
@@ -262,20 +262,20 @@ def execute_post_craft_sequence(inventory_img, che_tao_bright_img, che_tao_dark_
     """Chuỗi sau 4 lần Craft: Túi đồ (Inventory) -> Chế tạo -> Material -> Vật tư y tế (Quét input 10 hoặc 24 -> Set 8) -> Bắt đầu -> Bản đồ -> Cuộn chuột -> Tập đoàn"""
     print(f"\n[{time.strftime('%H:%M:%S')}] [*] Chạy tiến trình sau 4 lần Craft...")
     if wait_and_click_step(inventory_img, MONITOR, "Túi đồ (Inventory)", timeout=4):
-        time.sleep(0.5)
+        time.sleep(1.0)
         if ensure_tab_active(che_tao_bright_img, che_tao_dark_img, "Chế tạo", MONITOR):
-            time.sleep(0.3)
+            time.sleep(0.8)
             if ensure_tab_active(material_bright_img, material_dark_img, "Material", MONITOR):
-                time.sleep(0.3)
+                time.sleep(0.8)
                 if find_and_click(craft_vattu_img, MONITOR, threshold=THRESHOLD):
                     print(f"[{time.strftime('%H:%M:%S')}] [>] Đã chọn: Vật tư y tế (Craft)")
                 else:
                     print(f"[{time.strftime('%H:%M:%S')}] [*] Chưa thấy Vật tư y tế, bấm Ẩn công thức không thể chế tạo...")
                     if wait_and_click_step(hide_uncraftable_img, MONITOR, "Ẩn công thức không thể chế tạo", timeout=3):
-                        time.sleep(0.4)
+                        time.sleep(0.9)
                         wait_and_click_step(craft_vattu_img, MONITOR, "Vật tư y tế (Craft)", timeout=3)
                 
-                time.sleep(0.4)
+                time.sleep(0.9)
                 ready_to_start = False
 
                 # Quét trực tiếp 2 ảnh input (10 hoặc 24), không bấm nút TỐI ĐA
@@ -289,23 +289,23 @@ def execute_post_craft_sequence(inventory_img, che_tao_bright_img, che_tao_dark_
                     print(f"[{time.strftime('%H:%M:%S')}] [!] Không tìm thấy cả 2 ảnh ô nhập số (10 hoặc 24), hủy bấm Bắt đầu.")
 
                 if ready_to_start:
-                    time.sleep(0.25)
+                    time.sleep(0.75)
                     pyautogui.hotkey('ctrl', 'a')
                     time.sleep(0.08)
                     pyautogui.press('backspace')
                     time.sleep(0.08)
                     pyautogui.write('8', interval=0.05)
-                    time.sleep(0.3)
+                    time.sleep(0.8)
 
                     if wait_and_click_step(confirm_img, MONITOR, "Nút bắt đầu", timeout=3):
-                        time.sleep(0.6)
+                        time.sleep(1.1)
                         if wait_and_click_step(map_img, MONITOR, "Bản đồ", timeout=4):
-                            time.sleep(0.8)
+                            time.sleep(1.3)
                             print(f"[{time.strftime('%H:%M:%S')}] [*] Cuộn chuột 1 lần tìm nút Tập đoàn...")
                             human_scroll(-800)
-                            time.sleep(0.6)
+                            time.sleep(1.1)
                             wait_and_click_step(tap_doan_img, MONITOR, "Nút Tập đoàn", timeout=4)
-                            time.sleep(0.8)
+                            time.sleep(1.3)
                             print(f"[{time.strftime('%H:%M:%S')}] [V] Hoàn tất chuyển vòng! Tiếp tục chu kỳ Rã mới...\n")
 
 def main():
@@ -492,7 +492,7 @@ def main():
                 # Chạy tiến trình Túi đồ -> Chế tạo -> Material -> Vật tư y tế (Set 8) -> Bắt đầu -> Bản đồ -> Cuộn chuột -> Tập đoàn sau khi Claim xong lượt Craft 4/4
                 if choice == '10' and post_craft_after_claim:
                     post_craft_after_claim = False
-                    time.sleep(0.5)
+                    time.sleep(1.0)
                     execute_post_craft_sequence(
                         inventory_img, che_tao_bright_img, che_tao_dark_img,
                         material_bright_img, material_dark_img,
@@ -616,7 +616,7 @@ def main():
                             print(f"[{time.strftime('%H:%M:%S')}] [>>>] Đã kích hoạt đủ {CRAFT_TARGET} lần Craft Balo! Sẽ mở Túi đồ (Inventory) chế Vật tư y tế sau khi Claim...")
                         time.sleep(0.5)
             
-            time.sleep(0.3)
+            time.sleep(0.5)
             
         except pyautogui.FailSafeException:
             print(f"\n[{time.strftime('%H:%M:%S')}] [!] Đã ngắt Tool bằng chuột (Failsafe)!")
